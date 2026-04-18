@@ -2,6 +2,9 @@
   "name": "comment-refiner-for-github",
   "version": "1.0.0",
   "description": "Comment Refiner for GitHub",
+  "engines": {
+    "node": ">=24.0.0"
+  },
   "scripts": {
     "dev": "vite",
     "build": "tsc && vite build",
