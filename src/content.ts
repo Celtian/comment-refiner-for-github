@@ -1,4 +1,13 @@
 import './styles.css';
+import { z } from 'zod';
+
+const RefineResponseSchema = z.object({
+  suggestion: z.string(),
+  originalVibe: z.string(),
+  refinedVibe: z.string(),
+  originalScore: z.number(),
+  refinedScore: z.number(),
+});
 
 interface Settings {
   googleApiKey?: string;
@@ -208,16 +217,20 @@ function openSettingsModal() {
     )
   );
 
-  const gClearBtn = makeEl('button', {
-    className: 'refine-modal__btn--settings',
-    'aria-label': 'Clear Google Key',
-    title: 'Clear',
-    disabled: true,
-    onclick: () => {
-      googleKeyInput.value = '';
-      gClearBtn.disabled = true;
+  const gClearBtn = makeEl(
+    'button',
+    {
+      className: 'refine-modal__btn--settings',
+      'aria-label': 'Clear Google Key',
+      title: 'Clear',
+      disabled: true,
+      onclick: () => {
+        googleKeyInput.value = '';
+        gClearBtn.disabled = true;
+      },
     },
-  }, '🗑️');
+    '🗑️'
+  );
 
   const googleKeyInput = makeEl('input', {
     id: 'googleKeyInput',
@@ -256,16 +269,20 @@ function openSettingsModal() {
     )
   );
 
-  const aClearBtn = makeEl('button', {
-    className: 'refine-modal__btn--settings',
-    'aria-label': 'Clear Anthropic Key',
-    title: 'Clear',
-    disabled: true,
-    onclick: () => {
-      anthropicKeyInput.value = '';
-      aClearBtn.disabled = true;
+  const aClearBtn = makeEl(
+    'button',
+    {
+      className: 'refine-modal__btn--settings',
+      'aria-label': 'Clear Anthropic Key',
+      title: 'Clear',
+      disabled: true,
+      onclick: () => {
+        anthropicKeyInput.value = '';
+        aClearBtn.disabled = true;
+      },
     },
-  }, '🗑️');
+    '🗑️'
+  );
 
   const anthropicKeyInput = makeEl('input', {
     id: 'anthropicKeyInput',
@@ -470,7 +487,7 @@ async function openAuthorModal() {
       }
 
       const data = response.data;
-      mainContent.innerHTML = ''; 
+      mainContent.innerHTML = '';
 
       const avatar = makeEl('img', {
         src: data.avatar_url,
@@ -878,11 +895,7 @@ function openModal(textarea: HTMLTextAreaElement) {
       { className: 'refine-banner refine-banner--danger' },
       makeEl('span', { style: { fontSize: '18px' } }, icon),
       makeEl('div', { style: { flex: 1 } }, message),
-      makeEl(
-        'button',
-        { className: 'refine-btn--retry', id: 'retryRefine' },
-        'Retry'
-      )
+      makeEl('button', { className: 'refine-btn--retry', id: 'retryRefine' }, 'Retry')
     );
 
     const mainContent = modal.querySelector('.refine-modal__content') as HTMLElement | null;
@@ -911,10 +924,13 @@ function openModal(textarea: HTMLTextAreaElement) {
   }
 
   function startStreaming() {
-    const regenBtn = (modal.querySelector('#regenerateRefine') || currentRegenBtn) as HTMLButtonElement;
+    const regenBtn = (modal.querySelector('#regenerateRefine') ||
+      currentRegenBtn) as HTMLButtonElement;
     const spinner = (modal.querySelector('#spinnerRefine') || currentSpinner) as HTMLElement;
-    const modelSelector = (modal.querySelector('#modelSelector') || currentModelSelector) as HTMLSelectElement;
-    const acceptBtn = (modal.querySelector('#acceptRefine') || currentAcceptBtn) as HTMLButtonElement;
+    const modelSelector = (modal.querySelector('#modelSelector') ||
+      currentModelSelector) as HTMLSelectElement;
+    const acceptBtn = (modal.querySelector('#acceptRefine') ||
+      currentAcceptBtn) as HTMLButtonElement;
     const box = (modal.querySelector('#suggestionBox') || currentSuggBox) as HTMLTextAreaElement;
     const suggCounter = (modal.querySelector('#suggCounter') || currentSuggCounter) as HTMLElement;
 
@@ -980,18 +996,21 @@ function openModal(textarea: HTMLTextAreaElement) {
       return;
     }
 
-    chrome.storage.local.get(['googleApiKey', 'anthropicApiKey', 'preferredTone'], (keys: Settings) => {
-      if (activePort) {
-        activePort.postMessage({
-          action: 'refineComment',
-          text: originalText,
-          model: modelSelector.value || null,
-          tone: toneSelector.value || 'professional',
-          googleApiKey: keys.googleApiKey || null,
-          anthropicApiKey: keys.anthropicApiKey || null,
-        });
+    chrome.storage.local.get(
+      ['googleApiKey', 'anthropicApiKey', 'preferredTone'],
+      (keys: Settings) => {
+        if (activePort) {
+          activePort.postMessage({
+            action: 'refineComment',
+            text: originalText,
+            model: modelSelector.value || null,
+            tone: toneSelector.value || 'professional',
+            googleApiKey: keys.googleApiKey || null,
+            anthropicApiKey: keys.anthropicApiKey || null,
+          });
+        }
       }
-    });
+    );
 
     if (activePort) {
       activePort.onMessage.addListener((msg) => {
@@ -1010,12 +1029,12 @@ function openModal(textarea: HTMLTextAreaElement) {
             }
 
             const jsonToParse = accumulatedJson.substring(firstBrace, lastBrace + 1);
-            const full = JSON.parse(jsonToParse);
+            const raw = JSON.parse(jsonToParse);
+            const full = RefineResponseSchema.parse(raw);
 
-            if (full.suggestion) {
-              box.value = full.suggestion;
-              updateCharCount(box, suggCounter);
-            }
+            box.value = full.suggestion;
+            updateCharCount(box, suggCounter);
+
             updateVibeUI(
               vibeSection,
               full.originalVibe,
@@ -1119,10 +1138,17 @@ function openModal(textarea: HTMLTextAreaElement) {
     makeEl('span', { className: 'loading-dots' }, makeEl('span'), makeEl('span'), makeEl('span'))
   );
 
-  const modelSelector = makeEl('select', { id: 'modelSelector', className: 'refine-modal__select' });
+  const modelSelector = makeEl('select', {
+    id: 'modelSelector',
+    className: 'refine-modal__select',
+  });
   modelSelector.append(
     makeEl('option', { value: '' }, 'Auto-fallback (default)'),
-    makeEl('option', { value: 'googleai/gemini-3.1-flash-lite-preview' }, 'Gemini 3.1 Flash Lite (Fastest)'),
+    makeEl(
+      'option',
+      { value: 'googleai/gemini-3.1-flash-lite-preview' },
+      'Gemini 3.1 Flash Lite (Fastest)'
+    ),
     makeEl('option', { value: 'googleai/gemini-3.1-flash' }, 'Gemini 2.5 Flash (Balanced)'),
     makeEl('option', { value: 'anthropic/claude-haiku-4-5' }, 'Claude 4.5 Haiku (Economic)'),
     makeEl('option', { value: 'anthropic/claude-sonnet-4-6' }, 'Claude 4.6 Sonnet (Powerful)'),
@@ -1213,11 +1239,14 @@ function openModal(textarea: HTMLTextAreaElement) {
   );
 
   acceptBtn.onclick = () => {
-    const nativeSetter = Object.getOwnPropertyDescriptor(window.HTMLTextAreaElement.prototype, 'value')?.set;
+    const nativeSetter = Object.getOwnPropertyDescriptor(
+      window.HTMLTextAreaElement.prototype,
+      'value'
+    )?.set;
     if (nativeSetter) {
-       nativeSetter.call(textarea, suggBox.value);
-       textarea.dispatchEvent(new Event('input', { bubbles: true }));
-       textarea.dispatchEvent(new Event('change', { bubbles: true }));
+      nativeSetter.call(textarea, suggBox.value);
+      textarea.dispatchEvent(new Event('input', { bubbles: true }));
+      textarea.dispatchEvent(new Event('change', { bubbles: true }));
     }
     closeModal();
   };
@@ -1231,7 +1260,8 @@ function openModal(textarea: HTMLTextAreaElement) {
       { className: 'refine-modal__label' },
       makeEl('span', {}, '📝 Original Comment'),
       makeEl(
-        'div', { style: { display: 'flex', alignItems: 'center', gap: '8px' } },
+        'div',
+        { style: { display: 'flex', alignItems: 'center', gap: '8px' } },
         origSentimentBadge,
         origCounter
       )
@@ -1242,7 +1272,8 @@ function openModal(textarea: HTMLTextAreaElement) {
       { className: 'refine-modal__label' },
       makeEl('span', {}, '🪄 Suggested Alternative'),
       makeEl(
-        'div', { style: { display: 'flex', alignItems: 'center', gap: '8px' } },
+        'div',
+        { style: { display: 'flex', alignItems: 'center', gap: '8px' } },
         spinnerSpan,
         suggSentimentBadge,
         suggCounter
@@ -1254,9 +1285,22 @@ function openModal(textarea: HTMLTextAreaElement) {
       { className: 'refine-modal__label' },
       makeEl('span', {}, '✨ Vibe Check'),
       makeEl(
-        'div', { style: { display: 'flex', alignItems: 'center', gap: '8px' } },
-        makeEl('span', { id: 'generationDuration', className: 'refine-modal__char-counter', style: { display: 'none' } }, '0.0s'),
-        makeEl('span', { id: 'politenessScoreLabel', className: 'refine-modal__char-counter' }, '0%')
+        'div',
+        { style: { display: 'flex', alignItems: 'center', gap: '8px' } },
+        makeEl(
+          'span',
+          {
+            id: 'generationDuration',
+            className: 'refine-modal__char-counter',
+            style: { display: 'none' },
+          },
+          '0.0s'
+        ),
+        makeEl(
+          'span',
+          { id: 'politenessScoreLabel', className: 'refine-modal__char-counter' },
+          '0%'
+        )
       )
     ),
     vibeSection
@@ -1324,7 +1368,9 @@ document.addEventListener(
 
         const topOverlay = sortedOverlays[0];
 
-        const closeBtn = topOverlay.querySelector('.refine-modal__btn--close') as HTMLElement | null;
+        const closeBtn = topOverlay.querySelector(
+          '.refine-modal__btn--close'
+        ) as HTMLElement | null;
         if (closeBtn) {
           closeBtn.click();
         } else {

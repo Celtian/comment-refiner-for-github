@@ -3,7 +3,6 @@
   "version": "1.0.0",
   "description": "Comment Refiner for GitHub",
   "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1",
     "dev": "vite",
     "build": "tsc && vite build",
     "format": "prettier --write .",
@@ -28,12 +27,15 @@
   "devDependencies": {
     "@commitlint/cli": "^20.5.0",
     "@commitlint/config-conventional": "^20.5.0",
-    "@crxjs/vite-plugin": "^2.0.0-beta.33",
+    "@crxjs/vite-plugin": "^2.4.0",
     "@types/chrome": "^0.1.40",
     "husky": "^9.1.7",
     "lint-staged": "^16.4.0",
     "prettier": "^3.8.3",
     "typescript": "^6.0.3",
     "vite": "^8.0.8"
+  },
+  "dependencies": {
+    "zod": "^4.3.6"
   }
 }

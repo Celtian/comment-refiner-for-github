@@ -48,6 +48,17 @@ async function callGoogleAPI(
       contents: [{ role: 'user', parts: [{ text: prompt }] }],
       generationConfig: {
         responseMimeType: 'application/json',
+        responseSchema: {
+          type: 'OBJECT',
+          properties: {
+            suggestion: { type: 'STRING' },
+            originalVibe: { type: 'STRING', enum: ['negative', 'neutral', 'positive'] },
+            refinedVibe: { type: 'STRING', enum: ['negative', 'neutral', 'positive'] },
+            originalScore: { type: 'NUMBER' },
+            refinedScore: { type: 'NUMBER' },
+          },
+          required: ['suggestion', 'originalVibe', 'refinedVibe', 'originalScore', 'refinedScore'],
+        },
       },
     }),
     signal,
@@ -110,6 +121,8 @@ async function callAnthropicAPI(
     body: JSON.stringify({
       model: mappedModel,
       max_tokens: 1024,
+      system:
+        'You are a professional editor. You must ONLY output valid JSON. No conversational text, no markdown fences.',
       messages: [{ role: 'user', content: prompt }],
       stream: true,
     }),
