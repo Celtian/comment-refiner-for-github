@@ -188,13 +188,15 @@ chrome.runtime.onConnect.addListener((port) => {
               }
             } catch (err: any) {
               if (err.name === 'AbortError') throw err;
-              console.error(`Error with model ${modelId}:`, err);
+              console.warn(`[Handled] Error with model ${modelId}:`, err.message);
               lastError = err.message;
 
               // If it's a terminal error (credits, invalid key), don't try other models
-              if (lastError.includes('credit balance is too low') || 
-                  lastError.includes('API key not valid') ||
-                  lastError.includes('invalid api key')) {
+              if (
+                lastError.includes('credit balance is too low') ||
+                lastError.includes('API key not valid') ||
+                lastError.includes('invalid api key')
+              ) {
                 throw err;
               }
             }
