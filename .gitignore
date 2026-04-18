@@ -23,7 +23,9 @@ yarn-error.log*
 Thumbs.db
 
 # VS Code / IDE
-.vscode/
+.vscode/*
+!.vscode/settings.json
+!.vscode/extensions.json
 .idea/
 *.swp
 *.swo

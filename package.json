@@ -1,0 +1,34 @@
+{
+  "name": "comment-refiner-for-github",
+  "version": "1.0.0",
+  "description": "Comment Refiner for GitHub",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1",
+    "dev": "vite",
+    "build": "tsc && vite build",
+    "format": "prettier --write ."
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Celtian/comment-refiner-for-github.git"
+  },
+  "keywords": [],
+  "author": {
+    "name": "Dominik Hladík",
+    "email": "dominik.hladik@seznam.cz",
+    "url": "https://github.com/Celtian"
+  },
+  "license": "MIT",
+  "type": "module",
+  "bugs": {
+    "url": "https://github.com/Celtian/comment-refiner-for-github/issues"
+  },
+  "homepage": "https://github.com/Celtian/comment-refiner-for-github#readme",
+  "devDependencies": {
+    "@crxjs/vite-plugin": "^2.0.0-beta.33",
+    "@types/chrome": "^0.1.40",
+    "prettier": "^3.8.3",
+    "typescript": "^6.0.3",
+    "vite": "^8.0.8"
+  }
+}

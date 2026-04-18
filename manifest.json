@@ -3,7 +3,11 @@
   "name": "Comment Refiner for GitHub",
   "version": "1.0",
   "permissions": ["activeTab", "storage"],
-  "host_permissions": ["http://localhost:3000/*", "https://api.github.com/*"],
+  "host_permissions": [
+    "https://generativelanguage.googleapis.com/*",
+    "https://api.anthropic.com/*",
+    "https://api.github.com/*"
+  ],
   "icons": {
     "16": "icons/icon16.png",
     "48": "icons/icon48.png",
@@ -17,13 +21,13 @@
     }
   },
   "background": {
-    "service_worker": "background.js"
+    "service_worker": "src/background.ts",
+    "type": "module"
   },
   "content_scripts": [
     {
       "matches": ["https://github.com/*"],
-      "js": ["content.js"],
-      "css": ["styles.css"]
+      "js": ["src/content.ts"]
     }
   ]
 }
