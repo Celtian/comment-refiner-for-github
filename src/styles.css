@@ -136,9 +136,6 @@
   margin-left: 0 !important;
   vertical-align: middle;
 }
-.refine-btn--conversation {
-  margin-right: 4px !important;
-}
 .refine-btn--trigger.refine-btn--is-generating {
   background-color: var(--bgColor-danger-emphasis, #cf222e) !important;
   border-color: var(--borderColor-danger-emphasis, #cf222e) !important;

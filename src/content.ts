@@ -63,6 +63,17 @@ function injectModifyButton() {
     const buttonContainer = commentBtn.parentNode as HTMLElement | null;
     if (!buttonContainer) return;
 
+    // Ensure the container is a flexbox when multiple buttons are present
+    // This prevents layout breakage if the primary button has 'width-full'
+    if (!buttonContainer.classList.contains('d-flex')) {
+      buttonContainer.classList.add('d-flex', 'flex-items-center', 'gap-1');
+      // If the comment button was full width, we want it to still take available space
+      if (commentBtn.classList.contains('width-full')) {
+        commentBtn.style.flex = '1';
+        commentBtn.classList.remove('width-full');
+      }
+    }
+
     const allButtons = Array.from(
       buttonContainer.querySelectorAll(
         'button:not(.refine-btn--trigger), a.btn, .btn:not(.refine-btn--trigger)'
@@ -119,6 +130,15 @@ function injectModifyButtonChanges() {
     const placementContainer = (primaryBtn.closest('[class*="childrenStyling"]') ||
       primaryBtn.parentElement) as HTMLElement | null;
     if (!placementContainer) return;
+
+    // Ensure the container is a flexbox for better alignment
+    if (!placementContainer.classList.contains('d-flex')) {
+      placementContainer.classList.add('d-flex', 'flex-items-center', 'gap-1');
+      if (primaryBtn.classList.contains('width-full')) {
+        primaryBtn.style.flex = '1';
+        primaryBtn.classList.remove('width-full');
+      }
+    }
 
     const modifyBtn = document.createElement('button');
     modifyBtn.type = 'button';
